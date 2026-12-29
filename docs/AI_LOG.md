@@ -13,6 +13,12 @@ This project was built across four checkpoints (A, B, C, D) by a single AI assis
    - Added regression tests for UTF-8 BOM, zero-width characters, and 500-character inputs.
    - Added Mermaid architecture diagram in `docs/ARCHITECTURE.md` and full `docs/API.md` reference.
 
+## Staged Git & Assessment Polish
+
+- **Baseline commit (`bcd597d`)**: Initialised Git, verified `.gitignore` excludes `/node_modules`, `/.next/`, `.env*`, `/coverage`, `/out/`, `/build`, and `.vercel`, and committed the 37-file baseline.
+- **Stage 2 (`cdab280`)**: Added `unverifiedOnMca: true` to the 7 registrar codes (`PN`, `TZ`, `DC`, `MR`, `ME`, `UW`, `WR`), surfaced `"Registrar code not yet checked on the MCA portal."` via `infoNote` in `ResultsTable` and `ResultCard` (without altering `valid` status or `warnings`), added `CopyIdButton`, and added regression assertions in `tests/parser.test.ts`.
+- **Stage 3**: Synchronised `docs/TESTING.md` (38 tests across 5 files) and `docs/AI_LOG.md` with observed test/lint/build outputs.
+
 ## Roles Performed
 
 1. **Planner**: Broke the build into Checkpoints A (setup, parser, tests), B (batch, CSV, API, tests), C (responsive UI & 360 px mobile layout), and D (integration tests, review, security checks, deployment check, docs).
