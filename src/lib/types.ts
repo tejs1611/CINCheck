@@ -1,0 +1,48 @@
+export type EntityType = "CIN" | "LLPIN" | "FCRN" | "Unrecognised";
+
+export type ValidationStatus = "valid" | "invalid";
+
+export interface ParsedResult {
+  raw: string;
+  normalised: string;
+  wasNormalised: boolean;
+  entityType: EntityType;
+  status: ValidationStatus;
+  listing: string;
+  state: string;
+  year: string;
+  companyType: string;
+  errors: string[];
+  warnings: string[];
+  suggestions: string[];
+}
+
+export interface BatchItemInput {
+  lineNumber: number;
+  value: string;
+}
+
+export interface BatchResultRow extends ParsedResult {
+  lineNumber: number;
+  duplicateOfLine: number | null;
+  duplicateNote: string | null;
+}
+
+export interface BatchSummary {
+  total: number;
+  valid: number;
+  invalid: number;
+  duplicate: number;
+}
+
+export type BatchValidationResponse =
+  | {
+      ok: true;
+      summary: BatchSummary;
+      results: BatchResultRow[];
+    }
+  | {
+      ok: false;
+      error: string;
+      count?: number;
+    };
