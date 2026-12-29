@@ -15,6 +15,7 @@ export interface ParsedResult {
   errors: string[];
   warnings: string[];
   suggestions: string[];
+  infoNote?: string;
 }
 
 export interface BatchItemInput {

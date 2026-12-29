@@ -72,13 +72,21 @@ function getDigitSuggestions(label: string, value: string): string[] {
   return suggestions;
 }
 
-function resolveStateOrRegistrar(code: string): string | null {
+function resolveStateOrRegistrar(code: string): {
+  display: string;
+  infoNote?: string;
+} | null {
   if (code in STATE_CODES) {
-    return `${code} (${STATE_CODES[code]})`;
+    return { display: `${code} (${STATE_CODES[code]})` };
   }
   if (code in REGISTRAR_CODES) {
     const info = REGISTRAR_CODES[code];
-    return `${code} (${info.label}, ${info.state})`;
+    return {
+      display: `${code} (${info.label}, ${info.state})`,
+      infoNote: info.unverifiedOnMca
+        ? "Registrar code not yet checked on the MCA portal."
+        : undefined,
+    };
   }
   return null;
 }
@@ -147,7 +155,8 @@ function parseCin(
 
   // Positions 7-8: State or registrar code
   const resolvedState = resolveStateOrRegistrar(stateCode);
-  const state = resolvedState ?? "—";
+  const state = resolvedState?.display ?? "—";
+  const infoNote = resolvedState?.infoNote;
   if (!resolvedState) {
     errors.push(
       `Positions 7–8: unrecognised state or registrar code "${stateCode}".`
@@ -218,6 +227,7 @@ function parseCin(
     errors,
     warnings,
     suggestions,
+    infoNote,
   };
 }
 

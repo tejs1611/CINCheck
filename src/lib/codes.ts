@@ -44,16 +44,21 @@ export const STATE_CODES: Record<string, string> = {
 export interface RegistrarInfo {
   label: string;
   state: string;
+  unverifiedOnMca: boolean;
 }
 
 export const REGISTRAR_CODES: Record<string, RegistrarInfo> = {
-  PN: { label: "Pune", state: "Maharashtra" },
-  TZ: { label: "Coimbatore", state: "Tamil Nadu" },
-  DC: { label: "Delhi-II", state: "Delhi" },
-  MR: { label: "Mumbai-II", state: "Maharashtra" },
-  ME: { label: "Nagpur", state: "Maharashtra" },
-  UW: { label: "Uttar Pradesh-II (Noida)", state: "Uttar Pradesh" },
-  WR: { label: "Kolkata-II", state: "West Bengal" },
+  PN: { label: "Pune", state: "Maharashtra", unverifiedOnMca: true },
+  TZ: { label: "Coimbatore", state: "Tamil Nadu", unverifiedOnMca: true },
+  DC: { label: "Delhi-II", state: "Delhi", unverifiedOnMca: true },
+  MR: { label: "Mumbai-II", state: "Maharashtra", unverifiedOnMca: true },
+  ME: { label: "Nagpur", state: "Maharashtra", unverifiedOnMca: true },
+  UW: {
+    label: "Uttar Pradesh-II (Noida)",
+    state: "Uttar Pradesh",
+    unverifiedOnMca: true,
+  },
+  WR: { label: "Kolkata-II", state: "West Bengal", unverifiedOnMca: true },
 };
 
 export const COMPANY_TYPES: Record<string, string> = {

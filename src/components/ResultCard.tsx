@@ -2,10 +2,12 @@ import {
   AlertTriangle,
   CheckCircle2,
   Copy,
+  Info,
   Lightbulb,
   XCircle,
 } from "lucide-react";
 import type { BatchResultRow } from "@/lib/types";
+import { CopyIdButton } from "./ResultsTable";
 
 interface ResultCardProps {
   row: BatchResultRow;
@@ -32,9 +34,12 @@ export function ResultCard({ row }: ResultCardProps) {
               </span>
             )}
           </div>
-          <p className="mt-1.5 break-all font-mono text-sm font-semibold text-[#102A43]">
-            {row.normalised}
-          </p>
+          <div className="mt-1.5 flex items-start gap-1">
+            <p className="break-all font-mono text-sm font-semibold text-[#102A43]">
+              {row.normalised}
+            </p>
+            <CopyIdButton value={row.normalised} />
+          </div>
           {row.wasNormalised && (
             <p className="mt-0.5 break-all text-xs text-slate-500">
               Normalised from <span className="font-mono">{row.raw}</span>
@@ -79,7 +84,8 @@ export function ResultCard({ row }: ResultCardProps) {
 
       {(row.errors.length > 0 ||
         row.warnings.length > 0 ||
-        row.suggestions.length > 0) && (
+        row.suggestions.length > 0 ||
+        Boolean(row.infoNote)) && (
         <div className="mt-3 space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs">
           {row.errors.map((err, idx) => (
             <p key={idx} className="flex items-start gap-1.5 text-[#DC2626]">
@@ -105,6 +111,12 @@ export function ResultCard({ row }: ResultCardProps) {
               <span>{sug}</span>
             </p>
           ))}
+          {row.infoNote && (
+            <p className="flex items-start gap-1.5 text-slate-600">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{row.infoNote}</span>
+            </p>
+          )}
         </div>
       )}
     </article>

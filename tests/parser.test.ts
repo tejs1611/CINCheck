@@ -85,6 +85,7 @@ describe("parseIdentifier - CIN rules", () => {
       const res = parseIdentifier(`U12345${code}2020PTC123456`);
       expect(res.status).toBe("valid");
       expect(res.state).toContain(code);
+      expect(res.infoNote).toBeUndefined();
     }
 
     for (const [code, info] of Object.entries(REGISTRAR_CODES)) {
@@ -93,6 +94,9 @@ describe("parseIdentifier - CIN rules", () => {
       expect(res.status).toBe("valid");
       expect(res.warnings).toEqual([]);
       expect(res.state).toBe(`${code} (${info.label}, ${info.state})`);
+      expect(res.infoNote).toBe(
+        "Registrar code not yet checked on the MCA portal."
+      );
     }
   });
 
