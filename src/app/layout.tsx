@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CINCheck — Bulk CIN & LLPIN Validator",
+  title: "CINCheck — Smart CIN & LLPIN Validator",
   description:
-    "Validate Indian Corporate Identity Numbers (CIN) and LLP Identification Numbers (LLPIN) in bulk.",
+    "Validate company identification numbers in seconds. Check up to 1,000 CIN and LLPIN entries in one batch with instant format analysis, right in your browser.",
 };
 
 export default function RootLayout({

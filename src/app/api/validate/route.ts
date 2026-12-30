@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { validateBatchItems, validateTextBatch } from "@/lib/batch";
+import { validateTextBatch } from "@/lib/batch";
 import type { BatchValidationResponse } from "@/lib/types";
 
 const MAX_API_BODY_BYTES = 256 * 1024; // 256 KB
@@ -14,7 +14,11 @@ export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
     return NextResponse.json(
-      { ok: false, error: "Content-Type must be application/json." },
+      {
+        ok: false,
+        error:
+          "Send the request as JSON with Content-Type set to application/json.",
+      },
       { status: 415 }
     );
   }
@@ -26,7 +30,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Request body exceeds the 256 KB size limit.",
+          error:
+            "This request is over 256 KB. Send a smaller batch and try again.",
         },
         { status: 413 }
       );
@@ -38,7 +43,10 @@ export async function POST(request: Request) {
     rawBody = await request.text();
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Could not read request body." },
+      {
+        ok: false,
+        error: "We couldn't read the request body. Send a valid JSON object.",
+      },
       { status: 400 }
     );
   }
@@ -47,7 +55,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Request body exceeds the 256 KB size limit.",
+        error:
+          "This request is over 256 KB. Send a smaller batch and try again.",
       },
       { status: 413 }
     );
@@ -58,7 +67,11 @@ export async function POST(request: Request) {
     payload = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Invalid JSON payload." },
+      {
+        ok: false,
+        error:
+          "This request isn't valid JSON. Send a JSON object with text or identifiers.",
+      },
       { status: 400 }
     );
   }
@@ -67,7 +80,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: 'Request body must be a JSON object with "text" or "identifiers".',
+        error:
+          'Send a JSON object with either "text" or "identifiers".',
       },
       { status: 400 }
     );
@@ -79,16 +93,13 @@ export async function POST(request: Request) {
   if (typeof body.text === "string") {
     result = validateTextBatch(body.text);
   } else if (isStringArray(body.identifiers)) {
-    const items = body.identifiers
-      .map((value, index) => ({ lineNumber: index + 1, value }))
-      .filter((item) => item.value.trim() !== "");
-    result = validateBatchItems(items);
+    result = validateTextBatch(body.identifiers.join("\n"));
   } else {
     return NextResponse.json(
       {
         ok: false,
         error:
-          'Provide either "text" (string) or "identifiers" (array of strings).',
+          'Set "text" to a string or "identifiers" to an array of strings.',
       },
       { status: 400 }
     );

@@ -1,4 +1,5 @@
 import { parseIdentifier } from "./parser";
+import { parseDelimitedInput } from "./input";
 import type {
   BatchItemInput,
   BatchResultRow,
@@ -8,24 +9,17 @@ import type {
 
 export const MAX_BATCH_SIZE = 1000;
 
+export function getBatchLimitError(count: number): string {
+  const excess = count - MAX_BATCH_SIZE;
+  return `You entered ${count.toLocaleString()} identifiers, which is ${excess.toLocaleString()} over the ${MAX_BATCH_SIZE.toLocaleString()}-identifier limit. Remove at least ${excess.toLocaleString()} identifier${excess === 1 ? "" : "s"} and try again.`;
+}
+
 /**
- * Splits multiline text into non-blank items while keeping 1-based line numbers.
+ * Parses identifier-like input values while keeping 1-based source line numbers.
  */
-export function extractLinesFromText(text: string): BatchItemInput[] {
-  const lines = text.split(/\r?\n/);
-  const items: BatchItemInput[] = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.trim() !== "") {
-      items.push({
-        lineNumber: i + 1,
-        value: line,
-      });
-    }
-  }
-
-  return items;
+export function extractIdentifierItemsFromText(text: string): BatchItemInput[] {
+  const parsed = parseDelimitedInput(text);
+  return parsed.ok ? parsed.items : [];
 }
 
 /**
@@ -46,7 +40,7 @@ export function validateBatchItems(
   if (items.length > MAX_BATCH_SIZE) {
     return {
       ok: false,
-      error: `Too many identifiers: found ${items.length.toLocaleString()}, but the maximum allowed per batch is ${MAX_BATCH_SIZE.toLocaleString()}. Please split your input and try again.`,
+      error: getBatchLimitError(items.length),
       count: items.length,
     };
   }
@@ -102,9 +96,16 @@ export function validateBatchItems(
 }
 
 /**
- * Convenience wrapper that extracts non-blank lines from raw text and validates them.
+ * Parses and validates delimited text, preserving input-selection metadata.
  */
 export function validateTextBatch(text: string): BatchValidationResponse {
-  const items = extractLinesFromText(text);
-  return validateBatchItems(items);
+  const parsed = parseDelimitedInput(text);
+  if (!parsed.ok) return parsed;
+
+  const result = validateBatchItems(parsed.items);
+  return {
+    ...result,
+    columnUsed: parsed.columnUsed,
+    skipped: parsed.skipped,
+  };
 }

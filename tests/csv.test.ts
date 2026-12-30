@@ -7,6 +7,7 @@ import {
   MAX_CSV_BYTES,
   parseCsvText,
   sanitiseCsvCell,
+  getCsvTemplate,
   validateCsvFileMeta,
 } from "@/lib/csv";
 
@@ -23,7 +24,8 @@ describe("validateCsvFileMeta", () => {
 
 describe("parseCsvText", () => {
   it("reads CIN, LLPIN, or identifier header columns (case-insensitive)", () => {
-    const csv = "Company,CIN,Notes\nAcme,L17110MH1973PLC019786,ok\nBeta,AAA-1234,ok";
+    const csv =
+      "Company Name,cIn nUmBeR\nAcme,L17110MH1973PLC019786\nBeta,AAA-1234";
     const res = parseCsvText(csv);
     expect(res.ok).toBe(true);
     if (!res.ok) return;
@@ -32,6 +34,29 @@ describe("parseCsvText", () => {
       { lineNumber: 2, value: "L17110MH1973PLC019786" },
       { lineNumber: 3, value: "AAA-1234" },
     ]);
+    expect(res).toMatchObject({
+      columnUsed: "cIn nUmBeR (column 2)",
+      skipped: [
+        { lineNumber: 2, columnNumber: 1, value: "Acme" },
+        { lineNumber: 3, columnNumber: 1, value: "Beta" },
+      ],
+    });
+  });
+
+  it("recognizes the common identifier header aliases", () => {
+    for (const header of [
+      "cIn",
+      "lLpIn",
+      "IDENTIFIER",
+      "Corporate Identification Number",
+    ]) {
+      const res = parseCsvText(`Company,${header}\nAcme,AAA-1234`);
+      expect(res.ok).toBe(true);
+      if (!res.ok) continue;
+
+      expect(res.items).toEqual([{ lineNumber: 2, value: "AAA-1234" }]);
+      expect(res.columnUsed).toBe(`${header} (column 2)`);
+    }
   });
 
   it("falls back to the first column when no known header is present", () => {
@@ -43,6 +68,31 @@ describe("parseCsvText", () => {
     expect(res.items).toEqual([
       { lineNumber: 1, value: "L17110MH1973PLC019786" },
       { lineNumber: 2, value: "AAA-1234" },
+    ]);
+    expect(res).toMatchObject({
+      columnUsed: "Column 1",
+      skipped: [
+        { lineNumber: 1, columnNumber: 2, value: "Acme" },
+        { lineNumber: 2, columnNumber: 2, value: "Beta" },
+      ],
+    });
+  });
+
+  it("uses the leftmost column on an equal mixed-data score and reports all skipped cells", () => {
+    const res = parseCsvText(
+      "L17110MH1973PLC019786,Acme\nBeta,AAA-1234"
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(res.columnUsed).toBe("Column 1");
+    expect(res.items).toEqual([
+      { lineNumber: 1, value: "L17110MH1973PLC019786" },
+    ]);
+    expect(res.skipped).toEqual([
+      { lineNumber: 1, columnNumber: 2, value: "Acme" },
+      { lineNumber: 2, columnNumber: 1, value: "Beta" },
+      { lineNumber: 2, columnNumber: 2, value: "AAA-1234" },
     ]);
   });
 
@@ -78,6 +128,14 @@ describe("parseCsvText", () => {
 });
 
 describe("CSV export and formula injection protection", () => {
+  it("labels template values as examples", () => {
+    const template = getCsvTemplate();
+    expect(template.startsWith("\uFEFF")).toBe(true);
+    expect(template).toContain("Example note");
+    expect(template).toContain("Example CIN");
+    expect(template).toContain("Example LLPIN");
+  });
+
   it("prefixes ' to cells starting with =, +, -, @, tab, or carriage return", () => {
     expect(sanitiseCsvCell("=CMD()")).toBe("'=CMD()");
     expect(sanitiseCsvCell("+1+1")).toBe("'+1+1");
@@ -99,6 +157,7 @@ describe("CSV export and formula injection protection", () => {
     if (!batch.ok) return;
 
     const csv = exportResultsToCsv(batch.results);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain("'=1+1");
     expect(csv).toContain("L17110MH1973PLC019786");
   });

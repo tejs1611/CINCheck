@@ -36,14 +36,24 @@ export interface BatchSummary {
   duplicate: number;
 }
 
+export interface SkippedInput {
+  lineNumber: number;
+  columnNumber: number;
+  value: string;
+}
+
 export type BatchValidationResponse =
   | {
       ok: true;
       summary: BatchSummary;
       results: BatchResultRow[];
+      columnUsed?: string;
+      skipped?: SkippedInput[];
     }
   | {
       ok: false;
       error: string;
       count?: number;
+      columnUsed?: string;
+      skipped?: SkippedInput[];
     };

@@ -9,12 +9,15 @@ Bulk CIN (Corporate Identity Number) and LLPIN (Limited Liability Partnership Id
 ## Features
 
 - **In-browser validation**: Paste up to 1,000 CINs or LLPINs, or upload a `.csv` file (up to 1 MB).
+- **Flexible input**: Accepts comma-, semicolon-, and tab-separated values, quoted values, and numbered lists. CSV uploads match common CIN/LLPIN headers or choose the most identifier-like column; the app reports the selected column and all skipped values.
+- **Clear input states**: Empty and over-limit input gets actionable feedback, editing clears old results, Clear offers Undo, and loading sample data asks before replacing typed values.
+- **Expandable results**: Long values are truncated on screen with a Show full control. The downloadable template labels its sample CIN and LLPIN rows as examples.
 - **Normalisation**: Trims whitespace, uppercases, removes internal spaces, and converts long dashes (`–`, `—`, `−`) to `-`. Shows a note whenever an input was normalised.
 - **Type detection**: Distinguishes `CIN` (21 chars), `LLPIN` (`XXX-0000`), unsupported `FCRN` (`F` + 5 digits), and `Unrecognised` inputs.
 - **Position-by-position CIN diagnostics**: Reports length/illegal-character errors or every positional fault, plus non-fatal warnings (`L` with `PTC`/`OPC`, `000000` registration) and suggestions (`CG→CT`, `UK→UT`, `LA→LH`, `O→0`, `I→1`).
 - **Duplicate tracking**: Marks repeats as `Duplicate of line N` while preserving each row's own validity.
 - **CSV export**: Exports all or filtered rows with formula-injection protection (`'` prefix on `=`, `+`, `-`, `@`, tab, or carriage return).
-- **Stateless API**: `POST /api/validate` reuses the exact same pure TypeScript parser with input-type, 256 KB body-size, and 1,000-item checks. Nothing is stored.
+- **Stateless API**: `POST /api/validate` reuses the same input parser and validation logic as the browser with input-type, 256 KB body-size, and 1,000-identifier checks. Nothing is stored.
 
 ---
 

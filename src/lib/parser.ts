@@ -38,10 +38,20 @@ export function detectEntityType(normalised: string): EntityType {
   if (/^F\d{5}$/.test(normalised)) {
     return "FCRN";
   }
-  if (/^.{3}-?.{4}$/.test(normalised)) {
+  const llpinSuffix =
+    normalised.length === 8 && normalised[3] === "-"
+      ? normalised.slice(4)
+      : normalised.length === 7
+        ? normalised.slice(3)
+        : "";
+  if (llpinSuffix && /\d/.test(llpinSuffix)) {
     return "LLPIN";
   }
-  if (/^[LU]/.test(normalised) || normalised.length >= 15) {
+  const digitCount = (normalised.match(/\d/g) ?? []).length;
+  if (
+    (normalised.length >= 15 && digitCount >= 5) ||
+    (/^[LU]/.test(normalised) && normalised.length >= 6 && digitCount >= 2)
+  ) {
     return "CIN";
   }
   return "Unrecognised";
@@ -240,7 +250,12 @@ function parseLlpin(
   const suggestions: string[] = [];
 
   if (!/^[A-Z]{3}-[0-9]{4}$/.test(normalised)) {
-    if (normalised.length === 7 && !normalised.includes("-")) {
+    if (
+      normalised.length === 7 &&
+      !normalised.includes("-") &&
+      /^[A-Z]{3}$/.test(normalised.slice(0, 3)) &&
+      (normalised.slice(3).match(/\d/g) ?? []).length >= 2
+    ) {
       const prefix = normalised.slice(0, 3);
       const suffix = normalised.slice(3, 7);
       errors.push(
@@ -248,15 +263,14 @@ function parseLlpin(
       );
       suggestions.push(`Did you mean "${prefix}-${suffix}"?`);
 
-      if (!/^[A-Z]{3}$/.test(prefix)) {
-        errors.push(
-          `Positions 1–3: expected 3 uppercase letters, got "${prefix}".`
-        );
-      }
       if (!/^[0-9]{4}$/.test(suffix)) {
         errors.push(`Positions 4–7: expected 4 digits, got "${suffix}".`);
         suggestions.push(...getDigitSuggestions("Last 4 characters", suffix));
       }
+    } else if (normalised.length === 7 && !normalised.includes("-")) {
+      errors.push(
+        "Invalid LLPIN format: expected XXX-0000 (3 uppercase letters, hyphen, 4 digits)."
+      );
     } else if (normalised.length === 8 && normalised[3] === "-") {
       const prefix = normalised.slice(0, 3);
       const suffix = normalised.slice(4, 8);
@@ -337,7 +351,7 @@ export function parseIdentifier(raw: string): ParsedResult {
     year: "—",
     companyType: "—",
     errors: [
-      "Unrecognised identifier format. Expected a 21-character CIN or an LLPIN (XXX-0000).",
+      "This doesn't look like a CIN or LLPIN. Enter a 21-character CIN or an LLPIN in XXX-0000 format.",
     ],
     warnings: [],
     suggestions: [],

@@ -1,21 +1,16 @@
 import {
-  AlertTriangle,
-  CheckCircle2,
   Copy,
-  Info,
-  Lightbulb,
-  XCircle,
 } from "lucide-react";
 import type { BatchResultRow } from "@/lib/types";
+import { ResultIssues, ResultStatus } from "./ResultPresentation";
 import { CopyIdButton } from "./ResultsTable";
+import { TruncatedText } from "./TruncatedText";
 
 interface ResultCardProps {
   row: BatchResultRow;
 }
 
 export function ResultCard({ row }: ResultCardProps) {
-  const isValid = row.status === "valid";
-
   return (
     <article className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
@@ -34,33 +29,21 @@ export function ResultCard({ row }: ResultCardProps) {
               </span>
             )}
           </div>
-          <div className="mt-1.5 flex items-start gap-1">
-            <p className="break-all font-mono text-sm font-semibold text-[#102A43]">
-              {row.normalised}
+          <div className="mt-1.5 flex min-w-0 items-start gap-1">
+            <p className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-[#102A43]">
+              <TruncatedText value={row.normalised} />
             </p>
             <CopyIdButton value={row.normalised} />
           </div>
           {row.wasNormalised && (
-            <p className="mt-0.5 break-all text-xs text-slate-500">
-              Normalised from <span className="font-mono">{row.raw}</span>
+            <p className="mt-0.5 min-w-0 break-all text-xs text-slate-500">
+              Normalised from{" "}
+              <TruncatedText value={row.raw} className="font-mono" />
             </p>
           )}
         </div>
 
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-            isValid
-              ? "bg-emerald-50 text-[#15803D]"
-              : "bg-red-50 text-[#DC2626]"
-          }`}
-        >
-          {isValid ? (
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
-          ) : (
-            <XCircle className="h-3.5 w-3.5 text-[#DC2626]" aria-hidden="true" />
-          )}
-          <span>{isValid ? "Valid" : "Invalid"}</span>
-        </span>
+        <ResultStatus status={row.status} view="card" />
       </div>
 
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#E2E8F0] pt-3 text-xs">
@@ -86,38 +69,12 @@ export function ResultCard({ row }: ResultCardProps) {
         row.warnings.length > 0 ||
         row.suggestions.length > 0 ||
         Boolean(row.infoNote)) && (
-        <div className="mt-3 space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs">
-          {row.errors.map((err, idx) => (
-            <p key={idx} className="flex items-start gap-1.5 text-[#DC2626]">
-              <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{err}</span>
-            </p>
-          ))}
-          {row.warnings.map((warn, idx) => (
-            <p key={idx} className="flex items-start gap-1.5 text-amber-800">
-              <AlertTriangle
-                className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{warn}</span>
-            </p>
-          ))}
-          {row.suggestions.map((sug, idx) => (
-            <p key={idx} className="flex items-start gap-1.5 text-[#0F766E]">
-              <Lightbulb
-                className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{sug}</span>
-            </p>
-          ))}
-          {row.infoNote && (
-            <p className="flex items-start gap-1.5 text-slate-600">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{row.infoNote}</span>
-            </p>
-          )}
-        </div>
+        <ResultIssues
+          row={row}
+          view="card"
+          includeDuplicate={false}
+          className="mt-3 space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs"
+        />
       )}
     </article>
   );

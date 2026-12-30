@@ -202,6 +202,21 @@ describe("parseIdentifier - LLPIN rules", () => {
     expect(res.suggestions).toContain('Did you mean "AAA-1234"?');
   });
 
+  it("does not classify a plain word as an LLPIN or suggest inserting a hyphen", () => {
+    const res = parseIdentifier("COMPANY");
+    expect(res.entityType).toBe("Unrecognised");
+    expect(res.suggestions).not.toContain('Did you mean "COM-PANY"?');
+  });
+
+  it("suggests a missing hyphen only when the suffix has at least two digits", () => {
+    const res = parseIdentifier("ABC1DEF");
+    expect(res.entityType).toBe("LLPIN");
+    expect(res.suggestions).not.toContain('Did you mean "ABC-1DEF"?');
+
+    const twoDigits = parseIdentifier("ABC12DE");
+    expect(twoDigits.suggestions).toContain('Did you mean "ABC-12DE"?');
+  });
+
   it("reports invalid characters and suggests O->0 / I->1 in LLPIN digits", () => {
     const res = parseIdentifier("A1A-12O4");
     expect(res.status).toBe("invalid");

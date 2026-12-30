@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/validate/route";
+import { validateTextBatch } from "@/lib/batch";
 
 const MAX_API_BODY_BYTES = 256 * 1024;
 
@@ -29,6 +30,27 @@ describe("POST /api/validate", () => {
     expect(data.ok).toBe(true);
     expect(data.summary.total).toBe(2);
     expect(data.summary.valid).toBe(2);
+  });
+
+  it("matches browser parsing for delimited text and reports skipped cells", async () => {
+    const text =
+      "Acme Ltd\tL17110MH1973PLC019786\nBeta LLC\tAAA-1234";
+    const browserResult = validateTextBatch(text);
+    const response = await POST(
+      makeRequest(JSON.stringify({ text }))
+    );
+    const apiResult = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(apiResult.results.map((row: { raw: string }) => row.raw)).toEqual([
+      "L17110MH1973PLC019786",
+      "AAA-1234",
+    ]);
+    expect(apiResult.skipped).toEqual([
+      { lineNumber: 1, columnNumber: 1, value: "Acme Ltd" },
+      { lineNumber: 2, columnNumber: 1, value: "Beta LLC" },
+    ]);
+    expect(apiResult).toEqual(browserResult);
   });
 
   it("validates an identifiers array payload", async () => {

@@ -1,71 +1,81 @@
-import { CheckCircle2, Copy, FileText, XCircle } from "lucide-react";
+import { CheckCircle2, FileText, XCircle } from "lucide-react";
 import type { BatchSummary } from "@/lib/types";
+
+export type SummaryCardFilter = "all" | "valid" | "invalid";
 
 interface SummaryCardsProps {
   summary: BatchSummary;
+  selectedFilter: SummaryCardFilter;
+  onSelectFilter: (filter: SummaryCardFilter) => void;
 }
 
-export function SummaryCards({ summary }: SummaryCardsProps) {
+export function SummaryCards({
+  summary,
+  selectedFilter,
+  onSelectFilter,
+}: SummaryCardsProps) {
   const cards = [
     {
-      label: "Total",
-      sublabel: "Valid + Invalid",
+      label: "Total Identifiers",
+      sublabel: "Records processed",
       value: summary.total,
       icon: FileText,
       accent: "text-[#102A43]",
-      bg: "bg-slate-50",
+      iconBg: "bg-slate-50",
+      filter: "all" as const,
     },
     {
-      label: "Valid",
-      sublabel: "Format passed",
+      label: "Valid Formats",
+      sublabel: "Passed format checks",
       value: summary.valid,
       icon: CheckCircle2,
       accent: "text-[#15803D]",
-      bg: "bg-emerald-50",
+      iconBg: "bg-emerald-50",
+      filter: "valid" as const,
     },
     {
-      label: "Invalid",
-      sublabel: "Needs review",
+      label: "Invalid Formats",
+      sublabel: "Need review",
       value: summary.invalid,
       icon: XCircle,
       accent: "text-[#DC2626]",
-      bg: "bg-red-50",
-    },
-    {
-      label: "Duplicate",
-      sublabel: "Repeated lines",
-      value: summary.duplicate,
-      icon: Copy,
-      accent: "text-amber-700",
-      bg: "bg-amber-50",
+      iconBg: "bg-red-50",
+      filter: "invalid" as const,
     },
   ];
 
   return (
     <section
       aria-label="Validation summary"
-      className="grid grid-cols-2 gap-3 md:grid-cols-4"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
     >
       {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <div
+          <button
+            type="button"
             key={card.label}
-            className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs"
+            aria-pressed={selectedFilter === card.filter}
+            onClick={() => onSelectFilter(card.filter)}
+            className={`group rounded-xl border bg-white p-4 text-left shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+              selectedFilter === card.filter
+                ? "border-[#0F766E] ring-2 ring-[#0F766E]/15"
+                : "border-[#E2E8F0]"
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <span className="text-sm font-semibold text-slate-600">
                 {card.label}
               </span>
-              <span className={`rounded-lg p-1.5 ${card.bg}`}>
+              <span className={`rounded-xl p-2 ${card.iconBg}`}>
                 <Icon className={`h-4 w-4 ${card.accent}`} aria-hidden="true" />
               </span>
             </div>
-            <p className={`mt-2 text-2xl font-bold ${card.accent}`}>
+            <p className={`mt-2 text-3xl font-bold tracking-tight ${card.accent}`}>
               {card.value.toLocaleString()}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">{card.sublabel}</p>
-          </div>
+            <p className="mt-1 text-xs text-slate-500">{card.sublabel}</p>
+          </button>
         );
       })}
     </section>
