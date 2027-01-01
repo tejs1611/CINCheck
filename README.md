@@ -55,3 +55,4 @@ Open `http://localhost:3000`.
 - [Validation Sources](docs/VALIDATION_SOURCES.md)
 - [Testing](docs/TESTING.md)
 - [AI & Role Log](docs/AI_LOG.md)
+- [Consolidated AI conversation records](ai-chats/) — user-consolidated ChatGPT and Claude material; not claimed to be complete original exports.
